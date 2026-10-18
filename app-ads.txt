@@ -162,3 +162,5 @@ smartadserver.com, 4610, RESELLER, 060d053dcf45cbf3
 videoheroes.tv, 212499, RESELLER, 064bc410192443d8
 appads.in, 106246, RESELLER
 pubmatic.com, 159501, RESELLER, 5d62403b186f2ace
+
+facebook.com, 1796948238221254, DIRECT, c3e20eee3f780d68
