@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>סטודיו החבילות הישראליות</title>
+  <meta name="description" content="ניהול והשוואת תמונות בחבילות הישראליות של Actor Quiz">
+  <link rel="stylesheet" href="style.css?v=2026.08.02.6">
+  <link rel="stylesheet" href="draft-actions.css?v=2026.08.08.5">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="mark">ל</span><span class="studio-title">סטודיו החבילות</span><span class="studio-version" title="גרסת סטודיו החבילות">v2026.08.08.6</span></a>
+    <div class="top-actions"><div class="top-stats" aria-label="סטטיסטיקת חבילות"><div><b id="packageCount">—</b><span>חבילות</span></div><div><b id="peopleCount">—</b><span>אנשים קיימים</span></div><div class="accent"><b id="newCount">0</b><span>תוספות חדשות</span></div></div><span id="saveState" class="save-state"><i></i> הטיוטות נשמרות בדפדפן</span><input id="importDraftFile" type="file" accept="application/json,.json" hidden><button class="secondary" id="importDraft" type="button">ייבוא טיוטה</button><button class="secondary" id="exportDraft">ייצוא טיוטה</button><button class="primary" id="openAdd">＋ הוספת אדם</button></div>
+  </header>
+  <main>
+    <section class="toolbar">
+      <label class="search"><span>⌕</span><input id="search" placeholder="חיפוש לפי שם..." autocomplete="off"></label>
+      <div class="tabs"><button class="active" data-filter="all">הכול</button><button data-filter="existing">קיים</button><button data-filter="new">חדש</button></div>
+      <button class="secondary missing-gemini-filter" id="showMissingGemini">ללא עיבוד AI</button>
+      <button class="secondary" id="newPackage">＋ חבילה חדשה</button>
+    </section>
+    <section class="workspace">
+      <aside><h2>חבילות</h2><nav id="packages"></nav></aside>
+      <div class="content">
+        <div class="section-head"><div><span id="packageTag">חבילה</span><h2 id="packageTitle">טוען...</h2></div><span id="resultCount"></span></div>
+        <div id="people" class="people-grid"><div class="page-loader"><i></i><span>קורא את ה־manifest ומכין את החבילות…</span></div></div>
+      </div>
+    </section>
+  </main>
+  <dialog id="addDialog">
+    <form method="dialog" class="modal" id="addForm">
+      <button class="close" type="button" aria-label="סגירה">×</button>
+      <span class="eyebrow" id="addDialogEyebrow">תוספת חדשה</span><h2 id="addDialogTitle">את מי מוסיפים?</h2><p id="addDialogDescription">נחפש תמונה מתאימה בוויקיפדיה לפני השמירה.</p>
+      <label>שם מלא<input id="personName" required placeholder="למשל: גל גדות" autocomplete="off"></label>
+      <div id="existingPeople" class="existing-people" hidden aria-live="polite"></div>
+      <div id="tmdbLookup" class="tmdb-lookup" hidden aria-live="polite">
+        <div id="tmdbLookupStatus" class="tmdb-lookup-status"><i></i><span>מחפש TMDB ID…</span></div>
+        <label id="tmdbCandidatesField" hidden>התאמה שנמצאה<select id="tmdbCandidates"></select></label>
+        <label>TMDB Person ID<input id="tmdbId" inputmode="numeric" placeholder="לא נמצא עדיין"></label>
+        <small id="tmdbLookupMessage">הזיהוי מתבצע דרך Wikidata</small>
+      </div>
+      <fieldset class="package-picker" id="targetPackages" required><legend>חבילות</legend><span>אפשר לבחור יותר מחבילה אחת</span><div class="package-options"></div></fieldset>
+      <div class="image-search-actions">
+        <button type="button" class="primary" id="wikiSearch">חיפוש בוויקיפדיה</button>
+        <button type="button" class="secondary" id="webSearch">חיפוש באינטרנט</button>
+      </div>
+      <div id="webSearchRefine" class="web-search-refine" hidden>
+        <label>מילים נוספות לחיפוש <span>שם האדם יישאר ללא שינוי</span><input id="webSearchExtra" placeholder="למשל: portrait, red carpet, headshot"></label>
+        <button type="button" class="secondary" id="webSearchRefineButton">חיפוש מחדש</button>
+      </div>
+      <div id="wikiStatus" class="wiki-status" hidden><i></i><div><b>מחפש בוויקיפדיה…</b><span>בודק ערכים ותמונות זמינות</span></div></div>
+      <div id="wikiResults" class="wiki-results"></div>
+      <button type="button" class="secondary full" id="geminiGenerate" hidden>יצירת גרסת OpenAI</button>
+      <div id="geminiPreview" class="gemini-preview" hidden></div>
+      <div id="geminiMessage" class="gemini-message" role="status" aria-live="polite" hidden></div>
+      <div id="geminiErrorPanel" class="gemini-error-panel" hidden>
+        <div class="gemini-error-heading"><b>פרטי השגיאה</b><button id="copyGeminiError" type="button">העתקת השגיאה</button></div>
+        <pre id="geminiErrorDetails"></pre>
+      </div>
+      <button id="savePerson" class="primary full" type="submit" disabled>שמירת התוספת כטיוטה</button>
+    </form>
+  </dialog>
+  <dialog id="cardActionDialog">
+    <form method="dialog" class="modal" id="cardActionForm">
+      <button class="close" type="button" aria-label="סגירה">×</button>
+      <span class="eyebrow" id="cardActionEyebrow">עריכת אדם</span><h2 id="cardActionTitle">פעולה</h2>
+      <p id="cardActionDescription"></p>
+      <fieldset class="package-picker" id="destinationPackages" hidden>
+        <legend id="destinationPackagesTitle">חבילות יעד</legend>
+        <span id="destinationPackagesHint"></span>
+        <div class="package-options"></div>
+      </fieldset>
+      <button class="primary full" id="saveCardAction" type="submit">שמירה כטיוטה</button>
+    </form>
+  </dialog>
+  <dialog id="packageDialog">
+    <form method="dialog" class="modal" id="packageForm">
+      <button class="close" type="button" aria-label="סגירה">×</button><span class="eyebrow">חבילה חדשה</span><h2>יצירת חבילה</h2>
+      <p>החבילה תישמר כטיוטה ותופיע לצד החבילות מה־manifest.</p>
+      <label>שם החבילה בעברית<input id="packageName" required placeholder="למשל: אנשי תרבות ישראלים"></label>
+      <button class="primary full" type="submit">יצירת החבילה</button>
+    </form>
+  </dialog>
+  <div id="toast" role="status"></div>
+  <script src="config.js?v=2026.08.02.6"></script>
+  <script src="app.js?v=2026.08.08.7"></script>
+</body>
+</html>

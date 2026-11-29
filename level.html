@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Level</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      font-family: 'Montserrat', sans-serif;
+      margin: 0;
+      padding: 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: background 0.5s ease;
+    }
+
+    .back-btn {
+      position: relative;
+      display: inline-block;
+      padding: 14px 28px;
+      margin-bottom: 25px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      font-size: 20px;
+      border-radius: 12px;
+      text-decoration: none;
+      font-weight: bold;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25);
+      transition: 0.3s ease;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    .back-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.4);
+    }
+
+    h1 {
+      color: #fff;
+      margin-bottom: 40px;
+      text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+      text-align: center;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      max-width: 700px;
+      width: 100%;
+    }
+
+    .logo-container {
+      position: relative;
+      width: 100%;
+      padding-top: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.3s, box-shadow 0.3s;
+      background: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .logo-container img,
+    .logo-container span.emoji {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .logo-container img.uclose {
+      width: 50%;
+      height: 100%;
+      left: 0;
+      top: 50%;
+      object-fit: cover;
+      transform-origin: left center;
+      transform: translateY(-50%) scale(2);
+    }
+
+    .overlay {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0, 0, 0, 0.7);
+      color: #fff;
+      font-weight: bold;
+      text-align: center;
+      padding: 8px;
+      opacity: 0;
+      transition: opacity 0.3s;
+      font-size: 14px;
+      z-index: 2;
+    }
+
+    .logo-container:hover .overlay {
+      opacity: 1;
+    }
+
+    .vip-lock {
+      max-width: 520px;
+      margin-top: 50px;
+      padding: 34px 28px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+      color: #fff;
+      text-align: center;
+      backdrop-filter: blur(12px);
+    }
+
+    .vip-lock h2 {
+      margin: 0 0 12px;
+      font-size: 30px;
+    }
+
+    .vip-lock p {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.55;
+    }
+
+    #fullscreen-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 10000;
+      justify-content: center;
+      align-items: center;
+      cursor: zoom-out;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    #fullscreen-content {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      max-width: 100%;
+      max-height: 100%;
+      cursor: default;
+    }
+
+    .fullscreen-view {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      max-width: 100%;
+      max-height: 100%;
+    }
+
+    .fullscreen-file-name {
+      color: #fff;
+      font-size: 28px;
+      font-weight: 700;
+      text-align: center;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+      max-width: 90vw;
+      word-break: break-word;
+    }
+
+    #fullscreen-overlay img {
+      max-width: 90vw;
+      max-height: 90vh;
+      object-fit: contain;
+      border-radius: 10px;
+      box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+    }
+
+    #fullscreen-overlay span {
+      font-size: 15rem;
+      line-height: 1;
+    }
+
+    .compare-stage {
+      --split: 50%;
+      position: relative;
+      width: min(90vw, 1200px);
+      height: min(82vh, 760px);
+      max-width: 90vw;
+      max-height: 82vh;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.45);
+      background: #111;
+      cursor: default;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .compare-image {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 14px;
+      box-shadow: none !important;
+      max-width: none !important;
+      max-height: none !important;
+      background: #111;
+      pointer-events: none;
+    }
+
+    .compare-before {
+      z-index: 1;
+    }
+
+    .compare-after {
+      z-index: 2;
+      clip-path: inset(0 calc(100% - var(--split)) 0 0);
+      -webkit-clip-path: inset(0 calc(100% - var(--split)) 0 0);
+    }
+
+    .compare-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--split);
+      width: 2px;
+      background: rgba(255, 255, 255, 0.95);
+      z-index: 4;
+      pointer-events: none;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.55);
+      transform: translateX(-50%);
+    }
+
+    .compare-handle {
+      position: absolute;
+      top: 50%;
+      left: var(--split);
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid rgba(0, 0, 0, 0.08);
+      transform: translate(-50%, -50%);
+      z-index: 5;
+      pointer-events: none;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .compare-handle::before,
+    .compare-handle::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      border-top: 3px solid #333;
+      border-right: 3px solid #333;
+      transform-origin: center;
+    }
+
+    .compare-handle::before {
+      left: 14px;
+      transform: translateY(-50%) rotate(-135deg);
+    }
+
+    .compare-handle::after {
+      right: 14px;
+      transform: translateY(-50%) rotate(45deg);
+    }
+
+    .compare-range {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      opacity: 0;
+      z-index: 6;
+      cursor: ew-resize;
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+    }
+
+    .fullscreen-loading {
+      color: #fff;
+      font-size: 24px;
+      text-align: center;
+      padding: 20px;
+    }
+
+    @media(max-width:700px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+      }
+
+      .compare-handle {
+        width: 48px;
+        height: 48px;
+      }
+
+      .fullscreen-file-name {
+        font-size: 22px;
+      }
+    }
+
+    @media(max-width:450px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .fullscreen-file-name {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <a href="javascript:history.back()" class="back-btn">← Back</a>
+
+  <h1 id="level-title"></h1>
+  <div class="grid" id="logo-grid"></div>
+
+  <div id="fullscreen-overlay">
+    <div id="fullscreen-content"></div>
+  </div>
+
+  <script>
+    const REMOTE_IMAGE_ROOT = "https://LeaSolBok.github.io";
+    const REMOTE_ACTORQUIZ_ROOT = `${REMOTE_IMAGE_ROOT}/actorquiz`;
+
+    const themes = {
+      actorquiz: {
+        bg: "linear-gradient(to right, #142e5e, #3562cc)",
+        btn: "linear-gradient(145deg, #87c1fe, #98cafd)",
+        btnText: "#ffffff",
+        hover: "0 0 25px #54678a",
+        backBtnColor: "#ffffff"
+      },
+
+      carlogoquiz: {
+        bg: "linear-gradient(to right, #0b2e1d, #1d5b3a)",
+        btn: "linear-gradient(145deg, #3d8b5a, #4fae72)",
+        btnText: "#ffffff",
+        hover: "0 0 25px #4fae72",
+        backBtnColor: "#ffffff"
+      },
+
+      dragonquiz: {
+        bg: "linear-gradient(to right, #ff6a00, #ffb300)",
+        btn: "linear-gradient(145deg, #ff8c00, #ffd54f)",
+        btnText: "#ffffff",
+        hover: "0 0 25px #ffd54f",
+        backBtnColor: "#ffffff"
+      },
+
+      emojiquiz: {
+        bg: "linear-gradient(to right, #2B004A, #6A0DAD)",
+        btn: "linear-gradient(145deg, #9B30FF, #D8B4FF)",
+        btnText: "#ffffff",
+        hover: "0 0 25px #D8B4FF",
+        backBtnColor: "#ffffff"
+      },
+
+      flagsquiz: {
+        bg: "linear-gradient(to right, #44293e, #60b4e9)",
+        btn: "linear-gradient(145deg, #60b4e9, #7bcaff)",
+        btnText: "#ffffff",
+        hover: "0 0 25px #60b4e9",
+        backBtnColor: "#ffffff"
+      },
+
+      impossiblequiz: {
+        bg: "linear-gradient(to right, #311B92, #00E5FF)",
+        btn: "linear-gradient(145deg, #00E5FF, #7ff5ff)",
+        btnText: "#000000",
+        hover: "0 0 25px #00E5FF",
+        backBtnColor: "#ffffff"
+      },
+
+      landmarksquiz: {
+        bg: "linear-gradient(to right, #2E3192, #1BFFFF)",
+        btn: "linear-gradient(145deg, #6A82FB, #FC5C7D)",
+        btnText: "#ffffff",
+        hover: "0 0 25px #6A82FB",
+        backBtnColor: "#ffffff"
+      },
+
+      logoquiz: {
+        bg: "linear-gradient(to right, #1E0E0B, #3c1c14)",
+        btn: "linear-gradient(145deg, #D9A236, #F5D49B)",
+        btnText: "#ffffff",
+        hover: "0 0 25px #CC7A56",
+        backBtnColor: "#ffffff"
+      },
+
+      mindblowquiz: {
+        bg: "linear-gradient(to right, #ff416c, #ff4b2b)",
+        btn: "linear-gradient(145deg, #ff758c, #ff7eb3)",
+        btnText: "#ffffff",
+        hover: "0 0 25px #ff4b2b",
+        backBtnColor: "#ffffff"
+      },
+
+      qetflix: {
+        bg: "linear-gradient(to right, #141414, #000000)",
+        btn: "linear-gradient(145deg, #E50914, #B81D24)",
+        btnText: "#ffffff",
+        hover: "0 0 25px #E50914",
+        backBtnColor: "#ffffff"
+      },
+
+      pokemonquiz: {
+        bg: "linear-gradient(to right, #FF0000, #ffffff, #000000)",
+        btn: "linear-gradient(145deg, #FF0000, #FFC0C0)",
+        btnText: "#000000",
+        hover: "0 0 25px #FF0000",
+        backBtnColor: "#000000"
+      },
+
+      steretypesquiz: {
+        bg: "linear-gradient(to right, #ff0066, #ffcc00)",
+        btn: "linear-gradient(145deg, #ff6699, #ffdd55)",
+        btnText: "#000000",
+        hover: "0 0 25px #ff6699",
+        backBtnColor: "#000000"
+      },
+
+      soccerquiz: {
+        bg: "linear-gradient(to right, #003300, #00cc66)",
+        btn: "linear-gradient(145deg, #00aa55, #66ffcc)",
+        btnText: "#ffffff",
+        hover: "0 0 25px #00ff99",
+        backBtnColor: "#ffffff"
+      },
+
+      gotquiz: {
+        bg: "linear-gradient(to right, #141414, #000000)",
+        btn: "linear-gradient(145deg, #E50914, #B81D24)",
+        btnText: "#ffffff",
+        hover: "0 0 25px #E50914",
+        backBtnColor: "#ffffff"
+      },
+    };
+
+    const quizzes = {
+      logoquiz: {
+        name: "Logo Quiz",
+        json: "./logoquiz/json/sorted.json",
+        images: "./logoquiz/proced",
+        type: "list"
+      },
+
+      actorquiz: {
+        name: "Actor Quiz",
+        type: "categories",
+        categories: {
+          "Next Gen Collection": {
+            json: `${REMOTE_ACTORQUIZ_ROOT}/json/newactors.json`,
+            images: `${REMOTE_ACTORQUIZ_ROOT}/toons`,
+            before: `${REMOTE_ACTORQUIZ_ROOT}/proced`,
+            type: "dict"
+          },
+          "Childhood Pictures": {
+            json: `${REMOTE_ACTORQUIZ_ROOT}/json/celebrities.json`,
+            images: `${REMOTE_ACTORQUIZ_ROOT}/left`,
+            before: `${REMOTE_ACTORQUIZ_ROOT}/right`,
+            type: "dict"
+          },
+          "Up Close & Personal": {
+            json: `${REMOTE_ACTORQUIZ_ROOT}/json/actors.json`,
+            images: `${REMOTE_ACTORQUIZ_ROOT}/originals_scaled`,
+            before: `${REMOTE_ACTORQUIZ_ROOT}/toons_scaled`,
+            type: "dict"
+          },
+          "Legacy Collection": {
+            json: `${REMOTE_ACTORQUIZ_ROOT}/json/actors.json`,
+            images: `${REMOTE_ACTORQUIZ_ROOT}/toons_scaled`,
+            before: `${REMOTE_ACTORQUIZ_ROOT}/originals_scaled`,
+            type: "dict"
+          }
+        }
+      },
+
+      dragonquiz: {
+        name: "Dragon Quiz",
+        type: "categories",
+        categories: {
+          "Dragon Ball": {
+            json: "./dragonquiz/dragon_jsons/Dragon Ball.json",
+            images: `${REMOTE_IMAGE_ROOT}/dragonquiz/Dragon Ball/Gemini`,
+            before: `${REMOTE_IMAGE_ROOT}/dragonquiz/Dragon Ball/dragon_ball`,
+            type: "list"
+          },
+          "Dragon Ball Z": {
+            json: "./dragonquiz/dragon_jsons/Dragon Ball Z.json",
+            images: `${REMOTE_IMAGE_ROOT}/dragonquiz/Dragon Ball Z/Gemini`,
+            before: `${REMOTE_IMAGE_ROOT}/dragonquiz/Dragon Ball Z/dragon_ball_z`,
+            type: "list"
+          },
+          "Dragon Ball GT": {
+            json: "./dragonquiz/dragon_jsons/Dragon Ball GT.json",
+            images: `${REMOTE_IMAGE_ROOT}/dragonquiz/Dragon Ball GT/Gemini`,
+            before: `${REMOTE_IMAGE_ROOT}/dragonquiz/Dragon Ball GT/dragon_ball_gt`,
+            type: "list"
+          },
+          "Dragon Ball Super": {
+            json: "./dragonquiz/dragon_jsons/Dragon Ball Super.json",
+            images: `${REMOTE_IMAGE_ROOT}/dragonquiz/Dragon Ball Super/Gemini`,
+            before: `${REMOTE_IMAGE_ROOT}/dragonquiz/Dragon Ball Super/dragon_ball_super`,
+            type: "list"
+          },
+          "Dragon Ball Daima": {
+            json: "./dragonquiz/dragon_jsons/Dragon Ball Daima.json",
+            images: `${REMOTE_IMAGE_ROOT}/dragonquiz/Dragon Ball Daima/Gemini`,
+            before: `${REMOTE_IMAGE_ROOT}/dragonquiz/Dragon Ball Daima/dragon_ball_daima`,
+            type: "list"
+          },
+          "Dragon Ball Heroes": {
+            json: "./dragonquiz/dragon_jsons/Dragon Ball Heroes.json",
+            images: `${REMOTE_IMAGE_ROOT}/dragonquiz/Dragon Ball Heroes/Gemini`,
+            before: `${REMOTE_IMAGE_ROOT}/dragonquiz/Dragon Ball Heroes/sdbh_characters`,
+            type: "list"
+          },
+          "Dragon Ball Games": {
+            json: "./dragonquiz/dragon_jsons/Dragon Ball Games.json",
+            images: `${REMOTE_IMAGE_ROOT}/dragonquiz/Dragon Ball Games/Gemini`,
+            before: `${REMOTE_IMAGE_ROOT}/dragonquiz/Dragon Ball Games/dragon_games_characters`,
+            type: "list"
+          }
+        }
+      },
+
+      carlogoquiz: {
+        name: "Car Logo Quiz",
+        json: "./carlogoquiz/json/sorted.json",
+        images: "./carlogoquiz/originals_scaled",
+        type: "list"
+      },
+
+      emojiquiz: {
+        name: "Emoji Quiz",
+        json: "./emojiquiz/json/sorted.json",
+        images: "emoji",
+        type: "dict"
+      },
+
+      flagsquiz: {
+        name: "Flags Quiz",
+        json: "./flagsquiz/json/sorted.json",
+        images: "./flagsquiz/toons_scaled",
+        type: "list"
+      },
+
+      impossiblequiz: {
+        name: "Impossible Quiz",
+        json: "./impossiblequiz/json/sorted.json",
+        images: "./impossiblequiz/originals_scaled",
+        type: "list"
+      },
+
+      landmarksquiz: {
+        name: "Landmarks Quiz",
+        json: "./landmarksquiz/json/sorted.json",
+        images: "./landmarksquiz/originals_scaled",
+        type: "list"
+      },
+
+      mindblowquiz: {
+        name: "Mindblow Quiz",
+        json: "./mindblowquiz/json/sorted.json",
+        images: "./mindblowquiz/toons_scaled",
+        before: "/actorquiz/originals_scaled",
+        type: "list"
+      },
+
+      pokemonquiz: {
+        name: "Pokemon Quiz",
+        json: "./pokemonquiz/json/sorted.json",
+        images: "./pokemonquiz/toons_scaled",
+        type: "generations",
+        counts: [151, 100, 135, 107, 156, 72, 88, 89, 120]
+      },
+
+      steretypesquiz: {
+        name: "Stereotypes Quiz",
+        json: "./steretypesquiz/json/sorted.json",
+        images: "./steretypesquiz/toons1",
+        type: "list"
+      },
+
+      qetflix: {
+        name: "Qetflix",
+        json: "./netflix_titles_backup/ordered_titles.json",
+        images: `${REMOTE_IMAGE_ROOT}/netflix_titles_backup`,
+        type: "netflix"
+      },
+
+      soccerquiz: {
+        name: "Soccer Quiz",
+        json: "./soccerquiz/json/sorted.json",
+        images: "./soccerquiz/proced",
+        type: "list"
+      },
+
+      gotquiz: {
+        name: "Quiz of Thrones",
+        type: "categories",
+        categories: {
+          "Game of Thrones": {
+            json: "./gotquiz/json/got.json",
+            images: "./gotquiz/got",
+            type: "dict"
+          },
+          "House of the Dragon": {
+            json: "./gotquiz/json/hotd.json",
+            images: "./gotquiz/hotd",
+            type: "dict"
+          }
+        }
+      }
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const quizKey = urlParams.get('quiz');
+    const levelNum = parseInt(urlParams.get('level'));
+    const generation = parseInt(urlParams.get('generation'));
+    const category = urlParams.get('category');
+    const VIP_LOCKED_QUIZ = "actorquiz";
+    const VIP_TIMESTAMP_PARAM = "t";
+    const VIP_SIGNATURE_PARAM = "sig";
+    const VIP_ACCESS_SECRET = "celebs-vip-window-2026";
+    const VIP_ACCESS_WINDOW_SECONDS = 30;
+
+    if (!quizKey || !quizzes[quizKey] || !levelNum) {
+      document.body.innerHTML = "<h2 style='color:white'>Invalid quiz or level</h2>";
+      throw new Error("Invalid quiz or level");
+    }
+
+    if (themes[quizKey]) {
+      const theme = themes[quizKey];
+      document.body.style.background = theme.bg;
+
+      // Apply back button color
+      const backBtn = document.querySelector(".back-btn");
+      if (backBtn && theme.backBtnColor) {
+        backBtn.style.color = theme.backBtnColor;
+        backBtn.style.textShadow = theme.backBtnColor === "#000000"
+          ? "none"
+          : "0 1px 3px rgba(0,0,0,0.35)";
+        if (theme.backBtnColor === "#000000") {
+          backBtn.style.background = "rgba(255, 255, 255, 0.55)";
+        }
+      }
+
+      const style = document.createElement("style");
+      style.innerHTML = `
+        .logo-container {
+          box-shadow: 5px 5px 15px rgba(0,0,0,0.2),
+                      -5px -5px 15px rgba(255,255,255,0.3);
+        }
+
+        .logo-container:hover {
+          transform: translateY(-5px) scale(1.05);
+          box-shadow: ${theme.hover};
+        }
+      `;
+      document.head.appendChild(style);
+    }
+
+    function isVipLockedQuiz() {
+      return quizKey === VIP_LOCKED_QUIZ;
+    }
+
+    function fnv1aHex(input) {
+      let hash = 0x811c9dc5;
+      for (let i = 0; i < input.length; i++) {
+        hash ^= input.charCodeAt(i);
+        hash = Math.imul(hash, 0x01000193) >>> 0;
+      }
+      return hash.toString(16).padStart(8, "0");
+    }
+
+    function createVipSignature(timestamp) {
+      return fnv1aHex(`${VIP_LOCKED_QUIZ}:${timestamp}:${VIP_ACCESS_SECRET}`);
+    }
+
+    function hasVipAccess() {
+      if (!isVipLockedQuiz()) return true;
+
+      const timestamp = Number(urlParams.get(VIP_TIMESTAMP_PARAM));
+      const signature = urlParams.get(VIP_SIGNATURE_PARAM);
+      if (!Number.isFinite(timestamp) || !signature) return false;
+
+      const now = Math.floor(Date.now() / 1000);
+      const age = now - timestamp;
+      if (age < -5 || age > VIP_ACCESS_WINDOW_SECONDS) return false;
+
+      return signature === createVipSignature(timestamp);
+    }
+
+    function renderVipLock() {
+      document.body.innerHTML = `
+        <a href="./index.html" class="back-btn">← Back to All Apps</a>
+        <section class="vip-lock">
+          <h2>VIP Answers Locked</h2>
+          <p>This answer page is available from inside Quiz: Celebs Game 2026 for VIP users.</p>
+        </section>
+      `;
+    }
+
+    if (!hasVipAccess()) {
+      renderVipLock();
+      throw new Error("VIP access required");
+    }
+
+    const quiz = quizzes[quizKey];
+    document.getElementById('level-title').textContent =
+      `${quiz.name} - Level ${levelNum}` +
+      (generation ? ` - Generation ${generation}` : "") +
+      (category ? ` - ${category}` : "");
+
+    const fullscreenOverlay = document.getElementById('fullscreen-overlay');
+    const fullscreenContent = document.getElementById('fullscreen-content');
+
+    let isCompareDragging = false;
+    let suppressOverlayClick = false;
+
+    function closeFullscreen() {
+      fullscreenOverlay.style.display = 'none';
+      fullscreenContent.innerHTML = '';
+    }
+
+    fullscreenOverlay.addEventListener('click', () => {
+      if (isCompareDragging || suppressOverlayClick) {
+        suppressOverlayClick = false;
+        return;
+      }
+      closeFullscreen();
+    });
+
+    fullscreenContent.addEventListener('click', (e) => {
+      e.stopPropagation();
+    });
+
+    function normalizeName(name) {
+      return String(name).trim();
+    }
+
+    function stripExtension(filename) {
+      return String(filename).replace(/\.[^/.]+$/, "");
+    }
+
+    function encodePathPart(part) {
+      return encodeURIComponent(part).replace(/%2F/g, '/');
+    }
+
+    function prettifyName(name) {
+      return stripExtension(String(name))
+        .split("_")[0]
+        .split(" ")
+        .map(w => w ? w.charAt(0).toUpperCase() + w.slice(1) : w)
+        .join(" ");
+    }
+
+    function makeBaseImagePath(base, name, quizKey) {
+      const cleanName = normalizeName(name);
+
+      if (quizKey === "dragonquiz") {
+        return `${base}/${encodePathPart(stripExtension(cleanName))}`;
+      }
+
+      if (quizKey === "gotquiz") {
+        return `${base}/${encodePathPart(cleanName)}`;
+      }
+
+      return `${base}/${encodePathPart(cleanName)}`;
+    }
+
+    function getPreferredExtensions(name) {
+      const originalName = String(name).trim();
+      const originalExtMatch = originalName.match(/(\.[^/.]+)$/);
+      const originalExt = originalExtMatch ? originalExtMatch[1].toLowerCase() : null;
+      return originalExt ? [originalExt] : [];
+    }
+
+    function buildExtensionCandidates(preferredExtensions = [], allowExtensionless = false) {
+      const candidates = [
+        ...preferredExtensions,
+        ...(allowExtensionless ? [''] : []),
+        '.png',
+        '.jpg',
+        '.jpeg',
+        '.webp'
+      ];
+
+      return [...new Set(candidates)];
+    }
+
+    function resolveImageSrc(basePath, preferredExtensions = [], allowExtensionless = false) {
+      return new Promise((resolve, reject) => {
+        const extensions = buildExtensionCandidates(preferredExtensions, allowExtensionless);
+        let index = 0;
+        const probe = new Image();
+
+        const tryNext = () => {
+          if (index >= extensions.length) {
+            reject(new Error(`Could not resolve image for ${basePath}`));
+            return;
+          }
+
+          const ext = extensions[index];
+          probe.src = ext ? `${basePath}${ext}` : basePath;
+          index++;
+        };
+
+        probe.onload = () => resolve(probe.src);
+        probe.onerror = tryNext;
+        tryNext();
+      });
+    }
+
+    function loadImageWithFallback(img, basePath, preferredExtensions = [], allowExtensionless = false) {
+      const extensions = buildExtensionCandidates(preferredExtensions, allowExtensionless);
+      let index = 0;
+
+      const tryNext = () => {
+        if (index >= extensions.length) {
+          img.onerror = null;
+          img.removeAttribute("src");
+          img.style.background = "#ddd";
+          return;
+        }
+
+        const ext = extensions[index];
+        img.src = ext ? `${basePath}${ext}` : basePath;
+        index++;
+      };
+
+      img.onerror = tryNext;
+      tryNext();
+    }
+
+    function createFullscreenImage(src) {
+      const img = document.createElement('img');
+      img.src = src;
+      return img;
+    }
+
+    function createFullscreenWrapper(titleText, contentNode) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'fullscreen-view';
+
+      const title = document.createElement('div');
+      title.className = 'fullscreen-file-name';
+      title.textContent = titleText;
+
+      wrapper.appendChild(title);
+      wrapper.appendChild(contentNode);
+
+      return wrapper;
+    }
+
+    function createCompareSlider(beforeSrc, afterSrc) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'compare-stage';
+      wrapper.style.setProperty('--split', '50%');
+
+      const beforeImg = document.createElement('img');
+      beforeImg.className = 'compare-image compare-before';
+      beforeImg.src = beforeSrc;
+      beforeImg.alt = 'Before image';
+
+      const afterImg = document.createElement('img');
+      afterImg.className = 'compare-image compare-after';
+      afterImg.src = afterSrc;
+      afterImg.alt = 'After image';
+
+      const divider = document.createElement('div');
+      divider.className = 'compare-divider';
+
+      const handle = document.createElement('div');
+      handle.className = 'compare-handle';
+
+      const range = document.createElement('input');
+      range.className = 'compare-range';
+      range.type = 'range';
+      range.min = '0';
+      range.max = '100';
+      range.value = '50';
+      range.setAttribute('aria-label', 'Compare before and after image');
+
+      const updateSlider = (value) => {
+        const percent = Math.max(0, Math.min(100, Number(value)));
+        wrapper.style.setProperty('--split', `${percent}%`);
+        range.value = percent;
+      };
+
+      const updateFromPointer = (clientX) => {
+        const rect = wrapper.getBoundingClientRect();
+        const ratio = (clientX - rect.left) / rect.width;
+        const percent = Math.max(0, Math.min(100, ratio * 100));
+        updateSlider(percent);
+      };
+
+      let dragging = false;
+      let pointerId = null;
+
+      const stopDragging = () => {
+        if (!dragging) return;
+        dragging = false;
+        pointerId = null;
+        isCompareDragging = false;
+        suppressOverlayClick = true;
+
+        setTimeout(() => {
+          suppressOverlayClick = false;
+        }, 0);
+      };
+
+      const startDragging = (e) => {
+        dragging = true;
+        isCompareDragging = true;
+        suppressOverlayClick = false;
+
+        if (e.pointerId != null) {
+          pointerId = e.pointerId;
+          try {
+            range.setPointerCapture(e.pointerId);
+          } catch (_) { }
+        }
+
+        updateFromPointer(e.clientX);
+        e.preventDefault();
+        e.stopPropagation();
+      };
+
+      range.addEventListener('input', () => updateSlider(range.value));
+
+      range.addEventListener('pointerdown', startDragging);
+
+      range.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        if (pointerId !== null && e.pointerId !== pointerId) return;
+        updateFromPointer(e.clientX);
+        e.preventDefault();
+        e.stopPropagation();
+      });
+
+      range.addEventListener('pointerup', (e) => {
+        if (pointerId !== null && e.pointerId !== pointerId) return;
+        e.preventDefault();
+        e.stopPropagation();
+        stopDragging();
+      });
+
+      range.addEventListener('pointercancel', () => {
+        stopDragging();
+      });
+
+      range.addEventListener('lostpointercapture', () => {
+        stopDragging();
+      });
+
+      wrapper.addEventListener('click', (e) => {
+        e.stopPropagation();
+      });
+
+      updateSlider(range.value);
+
+      wrapper.appendChild(beforeImg);
+      wrapper.appendChild(afterImg);
+      wrapper.appendChild(divider);
+      wrapper.appendChild(handle);
+      wrapper.appendChild(range);
+
+      return wrapper;
+    }
+
+    async function openFullscreenForItem({
+      name,
+      images,
+      beforeImages,
+      existingImgSrc
+    }) {
+      fullscreenOverlay.style.display = 'flex';
+      fullscreenContent.innerHTML = '<div class="fullscreen-loading">Loading...</div>';
+
+      const displayName = prettifyName(name);
+
+      if (images === "emoji") {
+        fullscreenContent.innerHTML = '';
+
+        const span = document.createElement('span');
+        span.textContent = String(name).split("_")[1];
+
+        fullscreenContent.appendChild(createFullscreenWrapper(displayName, span));
+        return;
+      }
+
+      try {
+        let afterSrc = existingImgSrc || '';
+        const allowExtensionless = quizKey === "actorquiz";
+
+        if (!afterSrc && quiz.type === "netflix") {
+          const encodedName = encodePathPart(name);
+          const moviePath = `${images}/movies/${encodedName}/backdrop`;
+          const tvPath = `${images}/tv/${encodedName}/backdrop`;
+
+          try {
+            afterSrc = await resolveImageSrc(moviePath, ['.jpg', '.jpeg', '.png', '.webp']);
+          } catch {
+            afterSrc = await resolveImageSrc(tvPath, ['.jpg', '.jpeg', '.png', '.webp']);
+          }
+        } else if (!afterSrc) {
+          const preferred = getPreferredExtensions(name);
+          const basePath = makeBaseImagePath(images, name, quizKey);
+          afterSrc = await resolveImageSrc(basePath, preferred, allowExtensionless);
+        }
+
+        fullscreenContent.innerHTML = '';
+
+        if (beforeImages) {
+          const beforeBasePath = makeBaseImagePath(beforeImages, name, quizKey);
+          const preferred = getPreferredExtensions(name);
+
+          try {
+            const beforeSrc = await resolveImageSrc(beforeBasePath, preferred, allowExtensionless);
+            const compareSlider = createCompareSlider(beforeSrc, afterSrc);
+            fullscreenContent.appendChild(createFullscreenWrapper(displayName, compareSlider));
+            return;
+          } catch (err) {
+            console.warn("Before image not found, falling back to normal fullscreen image:", err);
+          }
+        }
+
+        fullscreenContent.appendChild(createFullscreenWrapper(displayName, createFullscreenImage(afterSrc)));
+      } catch (error) {
+        console.error("Failed to open fullscreen image:", error);
+        fullscreenContent.innerHTML = '<div class="fullscreen-loading">Failed to load image.</div>';
+      }
+    }
+
+    async function getItems() {
+      if (quiz.type === "netflix") {
+        const res = await fetch(quiz.json);
+        const data = await res.json();
+        return { items: data, images: quiz.images, beforeImages: quiz.before || null };
+      }
+
+      if (quiz.type === "categories") {
+        const selectedCategory = category || Object.keys(quiz.categories)[0];
+        const catData = quiz.categories[selectedCategory];
+
+        if (!catData) {
+          throw new Error(`Category not found: ${selectedCategory}`);
+        }
+
+        const res = await fetch(catData.json);
+        const data = await res.json();
+
+        let items;
+        if (catData.type === "dict") {
+          items = Object.keys(data);
+
+          if (quizKey === "gotquiz") {
+            items = Object.entries(data).map(([key, value]) => `${value}`);
+          }
+
+          if (quizKey === "actorquiz") {
+            items = Object.keys(data).reverse();
+          }
+        } else {
+          items = data;
+        }
+
+        return {
+          items,
+          images: catData.images,
+          beforeImages: catData.before || null
+        };
+      }
+
+      if (quiz.type === "generations") {
+        const res = await fetch(quiz.json);
+        const data = await res.json();
+        const counts = quiz.counts;
+        const generationIndex = generation - 1;
+
+        if (generationIndex < 0 || generationIndex >= counts.length) {
+          throw new Error("Invalid generation");
+        }
+
+        const offset = counts.slice(0, generationIndex).reduce((a, b) => a + b, 0);
+        const genCount = counts[generationIndex];
+        const genItems = data.slice(offset, offset + genCount);
+
+        return {
+          items: genItems,
+          images: quiz.images,
+          beforeImages: quiz.before || null
+        };
+      }
+
+      if (quiz.type === "dict") {
+        const res = await fetch(quiz.json);
+        const data = await res.json();
+
+        return {
+          items: quizKey === 'emojiquiz'
+            ? Object.entries(data).map(([k, v]) => `${k}_${v}`)
+            : Object.keys(data),
+          images: quiz.images,
+          beforeImages: quiz.before || null
+        };
+      }
+
+      const res = await fetch(quiz.json);
+      const data = await res.json();
+      return { items: data, images: quiz.images, beforeImages: quiz.before || null };
+    }
+
+    getItems().then(({ items, images, beforeImages }) => {
+      const grid = document.getElementById('logo-grid');
+
+      const start = (levelNum - 1) * 12;
+      const end = Math.min(start + 12, items.length);
+      const levelItems = items.slice(start, end);
+
+      levelItems.forEach(name => {
+        const container = document.createElement('div');
+        container.className = "logo-container";
+
+        container.onclick = () => {
+          const existingImg = container.querySelector('img');
+          openFullscreenForItem({
+            name,
+            images,
+            beforeImages,
+            existingImgSrc: existingImg && existingImg.src ? existingImg.src : ''
+          });
+        };
+
+        if (images === "emoji") {
+          const span = document.createElement('span');
+          span.className = "emoji";
+          const emojiText = String(name).split("_")[1];
+          span.textContent = emojiText;
+
+          let fontSize = 80;
+          if (emojiText.length > 2) {
+            fontSize = Math.max(40, 80 - (emojiText.length * 5));
+          }
+          span.style.fontSize = fontSize + "px";
+          container.appendChild(span);
+        } else if (quiz.type === "netflix") {
+          const img = document.createElement('img');
+          const encodedName = encodePathPart(name);
+
+          const moviePath = `${images}/movies/${encodedName}/backdrop.jpg`;
+          const tvPath = `${images}/tv/${encodedName}/backdrop.jpg`;
+
+          img.src = moviePath;
+
+          img.onerror = () => {
+            img.onerror = null;
+            img.src = tvPath;
+
+            img.onerror = () => {
+              img.onerror = null;
+              img.removeAttribute("src");
+              img.style.background = "#ddd";
+            };
+          };
+
+          container.appendChild(img);
+        } else {
+          const img = document.createElement('img');
+
+          if (quizKey === "actorquiz" && category === "Up Close & Personal") {
+            img.classList.add("uclose");
+          }
+
+          if (quizKey === "dragonquiz" || quizKey === "gotquiz" || beforeImages) {
+            const preferred = getPreferredExtensions(name);
+            const basePath = makeBaseImagePath(images, name, quizKey);
+            const allowExtensionless = quizKey === "actorquiz";
+
+            loadImageWithFallback(
+              img,
+              basePath,
+              quizKey === "gotquiz"
+                ? ['.jpg', '.png', '.jpeg', '.webp']
+                : preferred,
+              allowExtensionless
+            );
+          } else {
+            img.src = `${images}/${encodePathPart(String(name).trim())}`;
+
+            img.onerror = () => {
+              img.removeAttribute("src");
+              img.style.background = "#ddd";
+            };
+          }
+
+          container.appendChild(img);
+        }
+
+        const overlay = document.createElement('div');
+        overlay.className = "overlay";
+        overlay.textContent = prettifyName(name);
+        container.appendChild(overlay);
+
+        grid.appendChild(container);
+      });
+    }).catch(error => {
+      console.error("Failed to load level:", error);
+      document.getElementById('logo-grid').innerHTML = `
+        <div style="grid-column:1/-1;color:white;text-align:center;font-size:24px;">
+          Failed to load level data.<br><br>
+          Make sure you are serving the repo through a local server.<br>
+          Example:<br>
+          <code style="color:white;">python3 -m http.server 8000</code><br><br>
+          Then open:<br>
+          <code style="color:white;">http://localhost:8000/level.html?quiz=dragonquiz&category=Dragon%20Ball&level=1</code>
+        </div>
+      `;
+    });
+  </script>
+</body>
+
+</html>
